@@ -12,6 +12,7 @@
   },
   "baseUrl": "https://gofiodesign.eu/sindical-federado",
   "basePath": "/sindical-federado",
+  "indexar": false,
   "theme": { "primary": "#a51d2d", "ink": "#17201d", "paper": "#f7f3ea", "accent": "#f2b544" },
   "links": {
     "whatsapp": "https://whatsapp.com/channel/REEMPLAZAR",

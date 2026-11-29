@@ -7,6 +7,8 @@ const sourceDir = join(root, config.cacheDir || 'content/.generated/legislation'
 const outDir = join(root, 'dist/legislacion');
 await mkdir(outDir, { recursive: true });
 
+const site = JSON.parse(await readFile(join(root, 'config/site.json'), 'utf8'));
+const metaRobots = site.indexar === false ? '<meta name="robots" content="noindex, nofollow">' : '';
 const esc = (value='') => String(value).replace(/[&<>\"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const normalize = value => String(value || '').toLocaleLowerCase('es').normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
@@ -41,7 +43,7 @@ const cards = units.map(({ corpus, article, unit }) => {
 }).join('\n');
 
 const html = `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${metaRobots}
 <title>Legislación interpretada</title>
 <style>
 :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#171717;background:#f5f5f2}body{margin:0}header,main{max-width:1050px;margin:auto;padding:1.25rem}header{padding-top:2rem}.eyebrow,.corpus,.unit-id{font-size:.85rem;color:#555}.search{width:100%;font:inherit;padding:.85rem 1rem;border:1px solid #aaa;border-radius:.5rem;background:#fff}.summary{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}.summary span{background:#fff;padding:.5rem .75rem;border-radius:999px;border:1px solid #ddd}.legal-unit{background:#fff;border:1px solid #ddd;border-radius:.75rem;padding:1.25rem;margin:1rem 0;scroll-margin-top:1rem}.legal-unit h2{margin:.25rem 0 1rem;font-size:1.25rem}.literal,.plain,.editorial,.related{padding:1rem;border-radius:.5rem;margin:.75rem 0}.literal{background:#f6f6f6}.plain{background:#eef5ff}.editorial{background:#fff4d6}.related{border:1px solid #ddd}.related ul{margin:.5rem 0 0}a{color:inherit}nav a{margin-right:1rem}.notice{border-left:4px solid #555;padding-left:1rem}.empty{padding:2rem 0;color:#555}
