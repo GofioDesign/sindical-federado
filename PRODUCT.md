@@ -17,3 +17,5 @@ Independiente de Google. Web estática instalable en GitHub Free. Dos servicios 
 - Nunca guardar borradores privados en el repositorio público.
 ## Accessibility & Inclusion
 Controles con nombre, teclado, mensajes de estado, tamaños cómodos y adaptación al móvil.
+
+La redacción puede partir de una noticia RSS/Atom/JSON Feed, importada por archivo offline o por una consulta HTTPS explícita, sin intermediarios ni envío de los borradores. Se conserva la procedencia y el enlace.

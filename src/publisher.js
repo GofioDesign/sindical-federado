@@ -1,3 +1,4 @@
+import { parseFeed, fetchFeedText, MAX_FEED_BYTES } from './feed-import.js';
 import { slugify, escapeHTML as esc, safeImage, validateArticle, articleMarkdown, shareLinks } from './editorial-model.js';
 import { exportPackage, importPackage, exportJSON, importJSON, importMarkdown, exportXML } from './article-package.js';
 import { renderBody, markdownFromEditor } from './editorial-render.js';
@@ -110,14 +111,14 @@ function renderSources() {
   const items = sources.filter(item => `${item.title} ${item.source}`.toLocaleLowerCase('es').includes(query));
   for (const item of items.slice(0, 80)) {
     const row = document.createElement('div'); row.className = 'editor-row';
-    row.innerHTML = `<div><small>${esc(item.source)} · ${esc(String(item.date).slice(0, 10))}</small><h3>${esc(item.title)}</h3><p>${esc(item.summary)}</p><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Leer original</a></div><button type="button">Preparar publicación</button>`;
+    row.innerHTML = `<div><small>${esc(item.source)} · ${esc(String(item.date).slice(0, 10))}</small><h3>${esc(item.title)}</h3><p>${esc(item.summary)}</p><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Leer original</a></div><button type="button">${writerOnly ? 'Usar como base' : 'Preparar publicación'}</button>`;
     row.querySelector('button').addEventListener('click', event => perform(event.target, async () => {
       if ([...published, ...await local('getAll')].some(article => article.sourceUrl === item.url)) return status('Esta noticia ya tiene un borrador o publicación. Búscala en Mis noticias para evitar duplicados.');
-      await saveDraft(); fill({ ...blank(), title: item.title, summary: String(item.summary).slice(0, 240), body: `${item.summary}\n\n[Leer la noticia original](${item.url})`, sourceUrl: item.url, sourceName: item.source });
-      await saveDraft(); tab('compose'); status('Resumen preparado con enlace a la fuente. Revisa texto, tema y permisos de las imágenes antes de publicar.');
+      await saveDraft(); fill({ ...blank(), title: item.title, summary: String(item.summary).slice(0, 240), body: `${$('#feed-content-mode').value === 'full' && item.fullText ? item.fullText : item.summary}\n\n[Leer la noticia original](${item.url})`, sourceUrl: item.url, sourceName: item.source });
+      await saveDraft(); tab('compose'); status('Borrador preparado con enlace a la fuente. Revisa el texto, el tema y los permisos antes de compartirlo o publicarlo.');
     })); target.append(row);
   }
-  if (!items.length) target.innerHTML = '<p>No hay noticias disponibles. Revisa las fuentes configuradas o espera a la próxima actualización.</p>';
+  if (!items.length) target.innerHTML = writerOnly ? '<p>Pega una fuente o abre un RSS descargado para elegir una noticia.</p>' : '<p>No hay noticias disponibles. Revisa las fuentes configuradas o espera a la próxima actualización.</p>';
 }
 function renderFeeds(feeds) {
   const target = $('#feed-fields'); target.replaceChildren();
@@ -203,7 +204,7 @@ $('#install-writer').addEventListener('click', async () => { if (pendingInstall)
 async function start() {
   fill(blank());
   if (writerOnly) {
-    panel.querySelector('[data-tab=sources]').hidden = true; panel.querySelector('[data-tab=settings]').hidden = true; $('#publish-article').hidden = true;
+    panel.querySelector('[data-tab=settings]').hidden = true; $('#publish-article').hidden = true;
     $('#connection-status').textContent = 'Redactor sin cuenta. Tu texto y tus imágenes no se envían a ningún servidor. Guarda un ZIP para trasladar el artículo.'; $('#account').hidden = true;
     if (location.protocol === 'file:') { $('#offline-status').textContent = 'Este archivo contiene el redactor completo y funciona sin conexión. Guarda tus artículos en ZIP como copia de seguridad.'; }
     else if ('serviceWorker' in navigator) {
@@ -220,6 +221,7 @@ async function start() {
     if (connected) { try { session = await api('/session'); $('#login').hidden = true; $('#logout').hidden = false; $('#connection-status').textContent = `Has entrado como ${session.login}. Los borradores siguen solo en tu dispositivo; publicar envía la noticia al historial público.`; published = (await api('/articles')).published; } catch (error) { if (!error.message.startsWith('Entra con')) status(error.message); } }
     renderSources(); if (!session) $('#settings-form').querySelectorAll('input,textarea,button').forEach(control => { control.disabled = true; });
   }
+  if (writerOnly) renderSources();
   await listArticles();
 }
 start().catch(error => status(error.message));
@@ -236,3 +238,24 @@ $('#inline-upload').addEventListener('change', event => perform(event.target, as
 }));
 
 $('#settings-logo').addEventListener('change', event => perform(event.target, async () => { if (!event.target.files[0]) return; settingsLogo = await prepareImage(event.target.files[0]); status('Logotipo preparado. Pulsa Guardar configuración para publicarlo.'); }));
+
+$('#feed-import-form').addEventListener('submit', event => {
+  event.preventDefault();
+  perform(event.submitter, async () => {
+    $('#feed-import-status').textContent = 'Leyendo la fuente…';
+    try {
+      const address = $('#feed-address').value.trim();
+      sources = parseFeed(await fetchFeedText(address), address); renderSources();
+      $('#feed-import-status').textContent = `${sources.length} noticias disponibles. Elige una para preparar un borrador.`;
+    } catch (error) {
+      $('#feed-import-status').textContent = error instanceof TypeError || error.name === 'TimeoutError' ? 'No se pudo leer directamente. Puede faltar conexión o la web puede bloquear el acceso. Descarga el archivo RSS y ábrelo con el botón de abajo.' : error.message;
+    }
+  });
+});
+$('#feed-file').addEventListener('change', event => perform(event.target, async () => {
+  const file = event.target.files[0]; if (!file) return;
+  if (file.size > MAX_FEED_BYTES) throw new Error('El archivo RSS supera 2 MB.');
+  sources = parseFeed(await file.text(), $('#feed-address').value.trim()); renderSources();
+  $('#feed-import-status').textContent = `${sources.length} noticias leídas del archivo, sin conexión con la fuente.`;
+  event.target.value = '';
+}));

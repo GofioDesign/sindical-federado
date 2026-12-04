@@ -95,7 +95,7 @@ await mkdir(join(out,'assets'),{recursive:true});
 await cp(join(root,'src/style.css'),join(out,'assets/style.css'));
 await cp(join(root,'src/app.js'),join(out,'assets/app.js'));
 await cp(join(root,'src/news.css'),join(out,'assets/news.css'));
-for (const asset of ['publisher.js','publisher.css','editorial-model.js','editorial-render.js','editorial-storage.js','article-package.js']) await cp(join(root,'src',asset),join(out,'assets',asset));
+for (const asset of ['publisher.js','publisher.css','editorial-model.js','editorial-render.js','editorial-storage.js','article-package.js','feed-import.js']) await cp(join(root,'src',asset),join(out,'assets',asset));
 await writeFile(join(out,'external-news.json'),JSON.stringify(externalNews,null,2));
 await cp(join(root,'src/agreement.js'),join(out,'assets/agreement.js'));
 await cp(join(root,'src/agreement.css'),join(out,'assets/agreement.css'));
@@ -122,18 +122,18 @@ await writeFile(join(out,'search-index.json'),JSON.stringify(searchItems,null,2)
 await writeFile(join(out,'admin.html'),layout('Administración',`<h1>Tu espacio de noticias</h1><p>Prepara artículos sin cuenta o entra en el panel para publicarlos en tu filial.</p><div class="actions"><a class="button" href="${link('/redactar/')}">Redactar sin cuenta</a><a class="button secondary" href="${link('/publicar/')}">Publicar en la filial</a></div>`));
 console.log(`Built ${routes.length} pages and feeds in dist/`);
 
-const writerPage = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#a51d2d"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"><title>Redactor de artículos · Sin cuenta</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="../assets/style.css"></head><body><main>${publisherHTML({name:''}, taxonomy.categories, 'writer')}</main></body></html>`;
+const writerPage = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#a51d2d"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'"><title>Redactor de artículos · Sin cuenta</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="../assets/style.css"></head><body><main>${publisherHTML({name:''}, taxonomy.categories, 'writer')}</main></body></html>`;
 await writePage('redactar', writerPage);
 await writeFile(join(out,'redactar/manifest.webmanifest'),JSON.stringify({name:'Redactor sindical',short_name:'Redactor',start_url:'./',scope:'./',display:'standalone',background_color:'#f7f3ea',theme_color:'#a51d2d',icons:[{src:'icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any'}]}));
 await writeFile(join(out,'redactar/icon.svg'),'<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><rect width="192" height="192" rx="32" fill="#a51d2d"/><path d="M52 48h88v96H52z" fill="#fff"/><path d="M68 72h56M68 92h56M68 112h36" fill="none" stroke="#a51d2d" stroke-width="8"/></svg>');
 const writerVersion = createHash('sha256').update(writerPage);
-for (const name of ['style.css','publisher.css','publisher.js','editorial-model.js','editorial-render.js','editorial-storage.js','article-package.js']) writerVersion.update(await readFile(join(root,'src',name)));
+for (const name of ['style.css','publisher.css','publisher.js','editorial-model.js','editorial-render.js','editorial-storage.js','article-package.js','feed-import.js']) writerVersion.update(await readFile(join(root,'src',name)));
 await writeFile(join(out,'redactar/sw.js'),(await readFile(join(root,'src/writer-sw.js'),'utf8')).replace('WRITER_CACHE_VERSION',writerVersion.digest('hex').slice(0,16)));
 
-const offlineModules = ['editorial-model.js','article-package.js','editorial-render.js','editorial-storage.js','publisher.js'];
+const offlineModules = ['editorial-model.js','article-package.js','feed-import.js','editorial-render.js','editorial-storage.js','publisher.js'];
 let offlineCode = '';
 for (const name of offlineModules) offlineCode += (await readFile(join(root,'src',name),'utf8')).replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'') + '\n';
 offlineCode = offlineCode.replace('const encoder =', 'const esc = escapeHTML;\nconst encoder =');
 const offlineCSS = (await readFile(join(root,'src/style.css'),'utf8')) + (await readFile(join(root,'src/publisher.css'),'utf8'));
 const offlineBody = publisherHTML({name:''},taxonomy.categories,'writer').replace(/<link[^>]+>/g,'').replace(/<script[^>]*>[\s\S]*?<\/script>/g,'');
-await writeFile(join(out,'redactar/redactor-offline.html'), `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"><title>Redactor sin conexión</title><style>${offlineCSS}</style></head><body><main>${offlineBody}</main><script type="module">${offlineCode.replace(/<\/script/gi,'<\\/script')}</script></body></html>`);
+await writeFile(join(out,'redactar/redactor-offline.html'), `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src https:; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"><title>Redactor sin conexión</title><style>${offlineCSS}</style></head><body><main>${offlineBody}</main><script type="module">${offlineCode.replace(/<\/script/gi,'<\\/script')}</script></body></html>`);

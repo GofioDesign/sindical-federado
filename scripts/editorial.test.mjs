@@ -5,6 +5,7 @@ import { validateArticle, shareLinks } from '../src/editorial-model.js';
 import { renderBody } from '../src/editorial-render.js';
 import { createEditorialHandler, seal, unseal } from '../server/editorial.js';
 import { configureInstance } from './configure-instance.mjs';
+import { parseFeed, fetchFeedText, MAX_FEED_BYTES } from '../src/feed-import.js';
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 const article = { id: '649a8c52-7092-419b-b17e-52763556a201', title: 'Jornada y conciliación', slug: 'jornada-y-conciliacion', summary: 'Información para la plantilla.', author: 'Sección sindical', category: 'jornada', date: '2026-12-04', body: '## Acuerdo\n\nTexto **destacado**.\n\n- Primer punto\n- Segundo punto', tags: ['jornada', 'convenio'], imageData: png, imageAlt: 'Asamblea de la plantilla', sourceUrl: 'https://sindicato.example/noticia', sourceName: 'Sindicato' };
@@ -59,6 +60,28 @@ test('installation derives Pages paths safely and keeps secrets outside public c
   assert.equal(config.feeds[0].url, 'https://sindicato.example/feed/');
   assert.equal(configureInstance(config, { GITHUB_REPOSITORY: 'filial/filial.github.io', SITE_NAME: 'Filial' }).basePath, '');
   assert.throws(() => configureInstance(config, { GITHUB_REPOSITORY: 'filial/noticias', SITE_NAME: 'Filial', RSS_URL: 'javascript:alert(1)' }), /HTTPS/);
+});
+test('JSON Feed import preserves supplied text, provenance and deduplicates valid links', () => {
+  const items = parseFeed(JSON.stringify({version:'https://jsonfeed.org/version/1.1', title:'Sindicato',items:[
+    {title:'Jornada',url:'/noticia',content_text:'Texto completo con 1 < 2 y 3 > 2.',summary:'Resumen'},
+    {title:'Duplicada',url:'/noticia',content_text:'Otra copia'},
+    {title:'Sin enlace',content_text:'No se importa'},
+    {title:'Peligrosa',url:'javascript:alert(1)',content_text:'No se importa'}
+  ]}), 'https://sindicato.example/feed/');
+  assert.equal(items.length,1); assert.equal(items[0].url,'https://sindicato.example/noticia');
+  assert.equal(items[0].fullText,'Texto completo con 1 < 2 y 3 > 2.');assert.equal(items[0].source,'Sindicato');
+  assert.equal(parseFeed(JSON.stringify({version:'https://jsonfeed.org/version/1.1',title:'Fuente',items:[{title:'Archivo local',url:'https://sindicato.example/articulo',content_text:'Texto'}]}))[0].title,'Archivo local');
+  assert.throws(()=>parseFeed('{bad'),/JSON/);
+  assert.throws(()=>parseFeed(JSON.stringify({version:'wrong',items:[]})),/reconoce/);
+  assert.throws(()=>parseFeed('x'.repeat(MAX_FEED_BYTES+1)),/2 MB/);
+});
+test('RSS download is explicit, omits credentials/referrer and enforces a streaming size limit', async () => {
+  let call;
+  const result=await fetchFeedText('https://sindicato.example/feed/',async (url,options)=>{call={url,options};return new Response('RSS de prueba');});
+  assert.equal(result,'RSS de prueba');assert.equal(call.options.credentials,'omit');assert.equal(call.options.referrerPolicy,'no-referrer');
+  await assert.rejects(()=>fetchFeedText('http://sindicato.example/feed/'),/https/);
+  await assert.rejects(()=>fetchFeedText('https://user:pass@sindicato.example/feed/'),/https/);
+  await assert.rejects(()=>fetchFeedText('https://sindicato.example/feed/',async()=>new Response('x'.repeat(MAX_FEED_BYTES+1))),/2 MB/);
 });
 
 const env = { EDITOR_ORIGIN: 'https://editor.example', PUBLIC_REPO: 'owner/site', EDITOR_OWNER: 'owner', SESSION_SECRET: 'a'.repeat(48), GITHUB_CLIENT_ID: 'client', GITHUB_CLIENT_SECRET: 'secret' };

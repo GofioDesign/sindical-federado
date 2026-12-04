@@ -1,6 +1,6 @@
 const PREFIX = `sindical-writer-${encodeURIComponent(new URL('./', self.location).pathname)}-`;
 const CACHE = `${PREFIX}WRITER_CACHE_VERSION`;
-const PATHS = ['./', './index.html', './manifest.webmanifest', './icon.svg', '../assets/style.css', '../assets/publisher.css', '../assets/publisher.js', '../assets/editorial-model.js', '../assets/editorial-render.js', '../assets/editorial-storage.js', '../assets/article-package.js'];
+const PATHS = ['./', './index.html', './manifest.webmanifest', './icon.svg', '../assets/style.css', '../assets/publisher.css', '../assets/publisher.js', '../assets/editorial-model.js', '../assets/editorial-render.js', '../assets/editorial-storage.js', '../assets/article-package.js', '../assets/feed-import.js'];
 const URLS = PATHS.map(path => new URL(path, self.location).href);
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(URLS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', event => {

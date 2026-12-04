@@ -40,3 +40,11 @@ La compilación actualiza las fuentes y el workflow de Pages también se ejecuta
 La persona responsable puede cambiar nombre, descripción, logotipo, colores y fuentes, y autorizar una segunda cuenta. Ambas personas pueden publicar sin aprobación obligatoria. Los cambios de configuración y los nombres de las cuentas autorizadas quedan en el repositorio público.
 
 Autorizar o retirar una cuenta en el panel no sustituye los permisos del repositorio: la persona responsable debe conceder o retirar también ese acceso en GitHub. Este paso de alta o baja es ocasional; redactar y publicar no requiere entrar al repositorio.
+
+## Tomar una noticia RSS como base en el redactor
+
+En el redactor sin cuenta, abre **Importar desde RSS**. Puedes pegar una dirección HTTPS y pulsar **Leer fuente**, o seleccionar un archivo RSS, Atom o JSON Feed descargado. Leer el archivo funciona sin conexión. No se hace ninguna consulta automática al abrir el editor.
+
+La lectura por dirección depende de que la web de origen permita el acceso desde el navegador (CORS). Si lo bloquea, se explica cómo descargar la fuente e importarla como archivo. No se usa un proxy ni se envía el borrador al servicio de origen. La consulta puede dejar registro de la visita en ese servicio y deja de ser una operación offline.
+
+Elige entre **Resumen y enlace al original** o **Texto completo, si lo incluye la fuente**, y pulsa **Preparar publicación** en la noticia elegida. Siempre se crea un borrador local con la fuente y el enlace; nunca se publica automáticamente. Si el RSS solo contiene un extracto, el redactor no obtiene el resto desde la página original. El HTML se convierte a texto, se descartan contenido activo e imágenes y se evitan enlaces duplicados. Revisa los permisos para republicar antes de usar textos completos.

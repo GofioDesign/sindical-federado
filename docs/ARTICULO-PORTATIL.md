@@ -35,7 +35,7 @@ Markdown por sí solo conserva texto y metadatos, pero **no adjunta los archivos
 
 Los borradores viven en IndexedDB, en el navegador y dispositivo actuales. No están cifrados frente a alguien que use ese mismo perfil del navegador. Se pueden perder si se borran los datos del sitio, se usa navegación privada o se cambia el origen del redactor. Descargar el ZIP es la copia de seguridad y el mecanismo de traslado.
 
-El redactor no requiere identificación ni incorpora analítica. Al abrir la versión alojada, el proveedor puede registrar la visita y la dirección IP; «sin cuenta» no significa navegación anónima frente al proveedor de Internet o alojamiento. El archivo autónomo no hace peticiones de red para redactar.
+El redactor no requiere identificación ni incorpora analítica. Al abrir la versión alojada, el proveedor puede registrar la visita y la dirección IP; «sin cuenta» no significa navegación anónima frente al proveedor de Internet o alojamiento. El archivo autónomo no hace peticiones de red para redactar. La opción de leer una fuente RSS por dirección hace una petición HTTPS solo al pulsar el botón, sin cookies ni envío de los borradores. Importar un archivo RSS descargado no hace peticiones de red.
 
 Publicar copia la versión validada y las imágenes al repositorio público de la filial. GitHub conserva el historial, incluso después de corregir o retirar la noticia. Los borradores locales no se envían a ese historial. El panel exige confirmar este aviso antes de publicar y solo anuncia «publicada» cuando el despliegue de Pages termina correctamente.
 
