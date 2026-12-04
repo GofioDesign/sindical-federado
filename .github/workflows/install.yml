@@ -1,0 +1,72 @@
+name: Instalar o configurar una filial
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Nombre de la filial
+        required: true
+        type: string
+      short_name:
+        description: Nombre corto
+        required: true
+        type: string
+      rss_url:
+        description: Fuente RSS del sindicato (opcional)
+        type: string
+      rss_name:
+        description: Nombre del sindicato de esa fuente
+        default: Sindicato
+        type: string
+      index_site:
+        description: Permitir que los buscadores encuentren esta web
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  configure-and-build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar datos de la filial
+        run: node scripts/configure-instance.mjs
+        env:
+          SITE_NAME: ${{ inputs.name }}
+          SHORT_NAME: ${{ inputs.short_name }}
+          RSS_URL: ${{ inputs.rss_url }}
+          RSS_NAME: ${{ inputs.rss_name }}
+          INDEX_SITE: ${{ inputs.index_site }}
+      - name: Guardar configuración
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/site.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Configurar filial"
+            git push
+          fi
+      - run: npm test
+      - run: npm run build
+      - run: npm run check
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: configure-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar web
+        id: deployment
+        uses: actions/deploy-pages@v4

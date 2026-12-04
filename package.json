@@ -7,7 +7,9 @@
     "build": "node scripts/sync-legislation.mjs && node scripts/ingest-feeds.mjs && node scripts/build.mjs && node scripts/build-legislation-page.mjs",
     "check": "node scripts/check.mjs",
     "dev": "node scripts/serve.mjs",
-    "test": "node --test scripts/serve.test.mjs"
+    "test": "node --test scripts/serve.test.mjs scripts/editorial.test.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

@@ -23,13 +23,16 @@ if(!agreementHtml.includes('Hostelería 2025-2028')&&!agreementHtml.includes('20
 if(!agreementHtml.includes('data-agreement-item')||!agreementHtml.includes('agreement-search'))throw new Error('Agreement consultation is incomplete');
 if(!agreementData.chapters?.flatMap(chapter=>chapter.articles).some(article=>article.paragraphs?.some(paragraph=>paragraph.text)))throw new Error('Federated agreement text is not available to the modal');
 if(!agreementHtml.includes('target="_blank" rel="external noopener"'))throw new Error('External agreement sources must open in a new tab');
-if (!newsHtml.includes('data-stream-item') || !newsHtml.includes('loading="lazy"')) throw new Error('News stream is incomplete');
-if (newsHtml.includes('<p>Actualidad publicada por Sindicalistas de Base.</p>')) throw new Error('SDB excerpts were not enriched');
-if (!newsHtml.includes('news-local') || !newsHtml.includes('news-rss') || !newsHtml.includes('source-label')) throw new Error('News source labels are missing');
+if (!newsHtml.includes('id="external-news"')) throw new Error('News stream is incomplete');
+
+if (!newsHtml.includes('news-local') || !newsHtml.includes('source-label')) throw new Error('News source labels are missing');
 const remoteCount=(newsHtml.match(/data-stream-item/g)||[]).length;
-if(remoteCount<40) throw new Error(`Remote history is too short: ${remoteCount}`);
+if(remoteCount>0 && !newsHtml.includes('news-rss')) throw new Error('Remote news source labels are missing');
 const publisherHtml=await readFile(join(root,'dist/publicar/index.html'),'utf8');
-if(!publisherHtml.includes('id="publisher"')||!publisherHtml.includes('Descargar .md'))throw new Error('Markdown publisher is incomplete');
+if(!publisherHtml.includes('id="publisher"')||!publisherHtml.includes('Descargar artículo completo (ZIP)'))throw new Error('Editorial publisher is incomplete');
+const writerHtml=await readFile(join(root,'dist/redactar/index.html'),'utf8');
+if(!writerHtml.includes('data-mode="writer"')||writerHtml.includes('/assets/app.js'))throw new Error('Anonymous writer isolation is incomplete');
+for(const path of ['dist/redactar/sw.js','dist/redactar/manifest.webmanifest','dist/redactar/redactor-offline.html','dist/assets/article-package.js'])await access(join(root,path));
 const markdownArticle=await readFile(join(root,'dist/noticias/como-publicamos/index.html'),'utf8');
 if(!markdownArticle.includes('Flujo editorial'))throw new Error('Markdown article was not rendered');
 if(!markdownArticle.includes('cabecera-como-publicamos.png'))throw new Error('Markdown article image was not rendered');
