@@ -37,3 +37,7 @@ En Settings → Pages selecciona **GitHub Actions** como origen. Cada envío a `
 ## 6. Verificación local
 
 Ejecuta `npm run build`, `npm run check` y después `npm run dev`. Revisa móvil, enlaces, fechas del aviso, URLs oficiales y formularios antes de anunciar la web.
+
+La vista previa escucha únicamente en `http://127.0.0.1:4173` (puedes cambiar el puerto con `PORT`). Admite rutas desde `/` y desde `/sindical-federado/`. GitHub Pages sirve los archivos estáticos de `dist/`; no ejecuta este servidor.
+
+Ejecuta `npm test` para las pruebas HTTP de regresión de rutas, codificación y enlaces simbólicos. En Windows, las pruebas de enlaces a archivos requieren Developer Mode o permisos de creación de symlinks; si faltan, se omite ese caso. Las pruebas de junctions a carpetas siguen siendo obligatorias. CI ejecuta todos los casos en Linux con Node.js 20 y 22.
