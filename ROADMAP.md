@@ -1,46 +1,29 @@
-# Roadmap
+# Evolución del sistema
 
-Documento vivo con la evolución prevista del sistema. Las prioridades pueden cambiar tras probar cada versión con quienes publican y consultan la web.
+## Esta versión
 
-## Entregado
+- Dos servicios: redactor anónimo offline y panel de publicación de la filial.
+- Borradores exclusivamente en el dispositivo, exportación e importación ZIP/Markdown/JSON/XML.
+- Paquetes versionados con imágenes y procedencia; tarjeta para compartir generada localmente.
+- Publicación, corrección y retirada, sin aprobación obligatoria entre las una o dos personas autorizadas.
+- Conexión opcional a GitHub mediante Netlify Functions; no se crean cuentas ni secretos automáticamente.
+- Configuración de nombre, logotipo, colores, fuentes y segunda cuenta.
+- RSS entrante con resúmenes para republicar y RSS/JSON Feed saliente; compartir por WhatsApp, correo y menú del dispositivo.
+- Instalación guiada en GitHub Free mediante workflow; conserva contenidos de ejemplo para su revisión.
 
-- Sitio estático configurable y replicable por centro.
-- Noticias propias y fuentes de Sindicalistas de Base e Ius Laboralistas.
-- Etiquetas configurables por origen, imágenes, extractos y carga progresiva.
-- Convenio navegable, seguridad por puestos, encuestas, buscador, avisos y canales.
-- Editor Markdown enriquecido con imagen destacada y múltiples imágenes interiores.
-- Imágenes destacadas en tarjetas y cabeceras, con validación antes de descargar.
-- Acceso al publicador desde el pie de página, fuera del menú principal.
-- Flujo editorial mediante Google Drive y sincronización periódica.
-- RSS, JSON Feed, sitemap, comprobaciones y despliegue con GitHub Pages.
-- Consulta del convenio vigente 2025-2028 con índice, buscador, modificaciones y acceso a fuentes.
-- Primera capa en lenguaje claro y glosario, identificada como borrador pendiente de validación.
-- Taxonomía estricta para resindicalización mediante RSS y JSON Feed.
+## Pendiente antes de operación real
 
-## Próxima versión
+- Titular configura OAuth y alojamiento de publicación; prueba real de acceso, publicación, despliegue y retirada.
+- Validar el flujo con una o dos personas de una filial en sus propios teléfonos.
+- Revisar y sustituir contenidos y enlaces de ejemplo, convenio y marca.
 
-- Mejorar la selección de imágenes con una biblioteca visual de la carpeta compartida.
-- Añadir mensajes claros de revisión, publicación correcta y errores de sincronización.
-- Completar la configuración real de formularios, WhatsApp y N2.
-- Probar el editor con personas no técnicas y simplificar los pasos dudosos.
+## Mejoras posteriores
 
-## Siguientes fases
+- Migración asistida de artículos heredados al panel.
+- Navegador visual del historial de versiones y recuperación de publicaciones.
+- Integraciones alternativas de publicación con la misma interfaz HTTP.
+- Mayor compatibilidad con Markdown, Atom y otros formatos de origen.
+- IA opcional para imágenes o sugerencias, sin convertirla en dependencia del sistema.
+- Formularios independientes con garantías específicas, si se necesitan.
 
-- Panel editorial de borradores, artículos en revisión y publicaciones.
-- Historial de cambios y recuperación de versiones anteriores.
-- Programación de publicación y retirada.
-- Circuito de revisión y aprobación sin guardar datos sensibles en GitHub.
-- Plantillas de comunicado, convocatoria, incidencia preventiva y resumen de reunión.
-- Configuración completa por centro: nombre, etiqueta, colores, fuentes, convenio, puestos y canales.
-- Estadísticas respetuosas con la privacidad y sin seguimiento individual.
-- Pruebas de accesibilidad, rendimiento, dispositivos móviles y recuperación ante fallos.
-
-## Fuera de alcance hasta definir garantías
-
-- Afiliación sindical, datos de salud, expedientes personales o consultas identificables.
-- Autenticación propia y credenciales almacenadas en el repositorio.
-- Publicación automática sin validación cuando haya datos personales.
-
-## Criterio para cerrar una versión
-
-Una versión se considera terminada cuando pasa las comprobaciones, se prueba en móvil y escritorio, se despliega correctamente y una persona no técnica puede utilizar su flujo con instrucciones breves.
+No se incorpora afiliación, consultas identificables, datos de salud ni una base de datos de miembros sindicales.

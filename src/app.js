@@ -4,7 +4,17 @@ document.querySelectorAll('[data-start][data-end]').forEach((banner) => {
 });
 
 const footerLinks=document.querySelector('footer p:last-child');
-if(footerLinks&&!footerLinks.querySelector('a[href*="/publicar/"]')){footerLinks.append(' · ');const publisherLink=document.createElement('a');publisherLink.href=new URL('../publicar/',document.currentScript?.src||location.href).href;publisherLink.textContent='Publicar artículo';footerLinks.append(publisherLink)}
+if(footerLinks&&!footerLinks.querySelector('a[href*="/publicar/"]')){footerLinks.append(' · ');const publisherLink=document.createElement('a');publisherLink.href=new URL('../publicar/',document.currentScript?.src||location.href).href;publisherLink.textContent='Publicar artículo';footerLinks.append(publisherLink);footerLinks.append(' · ');const writerLink=document.createElement('a');writerLink.href=new URL('../redactar/',document.currentScript?.src||location.href).href;writerLink.textContent='Redactar sin cuenta';footerLinks.append(writerLink)}
+
+document.querySelectorAll('[data-share-url]').forEach(group => {
+  const url = group.dataset.shareUrl, title = group.dataset.shareTitle, status = group.querySelector('[data-share-status]');
+  group.querySelector('[data-copy-link]').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); status.textContent = 'Enlace copiado.'; }
+    catch { status.textContent = `Copia este enlace: ${url}`; }
+  });
+  const native = group.querySelector('[data-native-share]');
+  if (navigator.share) { native.hidden = false; native.addEventListener('click', () => navigator.share({ title, url }).catch(error => { if (error.name !== 'AbortError') status.textContent = 'Usa WhatsApp, correo o copia el enlace.'; })); }
+});
 
 const runtimeScript=document.currentScript||document.querySelector('script[src$="/app.js"]');
 const siteConfigPromise=fetch(new URL('../site-config.json',runtimeScript?.src||location.href)).then(response=>response.json());
@@ -49,9 +59,6 @@ if(localArticleLinks.length||stream){
   }).catch(()=>{});
 }
 
-if(document.querySelector('#publisher')){
-  const appScript=document.currentScript||document.querySelector('script[src$="/app.js"]'); const publisher=document.createElement('script'); publisher.src=new URL('publisher.js',appScript?.src||location.href).href; document.body.append(publisher);
-}
 
 if(document.querySelector('#agreement-search')){
   const appScript=document.currentScript||document.querySelector('script[src$="/app.js"]');const styles=document.createElement('link');styles.rel='stylesheet';styles.href=new URL('agreement.css',appScript?.src||location.href).href;document.head.append(styles);const agreementScript=document.createElement('script');agreementScript.src=new URL('agreement.js',appScript?.src||location.href).href;document.body.append(agreementScript);

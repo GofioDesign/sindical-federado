@@ -7,21 +7,48 @@
   "dateFormat": "DD-MM-AAAA",
   "localNewsLabel": "SAN BLAS",
   "externalNewsLabels": {
-    "Sindicalistas de Base": { "label": "SB", "style": "sb" },
-    "Ius Laboralistas": { "label": "IUS LABORISTA", "style": "ius" }
+    "Sindicalistas de Base": {
+      "label": "SB",
+      "style": "sb"
+    },
+    "Ius Laboralistas": {
+      "label": "IUS LABORISTA",
+      "style": "ius"
+    }
   },
   "baseUrl": "https://gofiodesign.eu/sindical-federado",
   "basePath": "/sindical-federado",
   "indexar": false,
-  "theme": { "primary": "#a51d2d", "ink": "#17201d", "paper": "#f7f3ea", "accent": "#f2b544" },
+  "theme": {
+    "primary": "#a51d2d",
+    "ink": "#17201d",
+    "paper": "#f7f3ea",
+    "accent": "#f2b544"
+  },
   "links": {
     "whatsapp": "https://whatsapp.com/channel/REEMPLAZAR",
     "n2": "https://example.org/n2",
-    "contact": "https://forms.gle/REEMPLAZAR",
-    "survey": "https://forms.gle/REEMPLAZAR"
+    "contact": "",
+    "survey": ""
   },
   "feeds": [
-    { "name": "Sindicalistas de Base", "url": "https://www.sindicalistasdebase.es/noticias.php", "type": "sb-html", "enabled": true, "limit": 24 },
-    { "name": "Ius Laboralistas", "url": "https://iuslaboralistas.es/feed/", "type": "rss", "enabled": true, "pages": 4, "limit": 40 }
-  ]
+    {
+      "name": "Sindicalistas de Base",
+      "url": "https://www.sindicalistasdebase.es/noticias.php",
+      "type": "sb-html",
+      "enabled": true,
+      "limit": 24
+    },
+    {
+      "name": "Ius Laboralistas",
+      "url": "https://iuslaboralistas.es/feed/",
+      "type": "rss",
+      "enabled": true,
+      "pages": 4,
+      "limit": 40
+    }
+  ],
+  "publishing": {
+    "editorUrl": ""
+  }
 }

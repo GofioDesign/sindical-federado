@@ -1,4 +1,4 @@
-name: Preview server regression tests
+name: Server and editorial regression tests
 on:
   pull_request:
   push:

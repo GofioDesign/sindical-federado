@@ -45,7 +45,10 @@ for (const feed of site.feeds.filter(f => f.enabled)) {
     }
   } catch (error) { errors.push({source:feed.name,message:error.message}); }
 }
-for (const item of fallback) if (!collected.some(current=>current.url===item.url)) collected.push(item);
+const activeSources = new Set(site.feeds.filter(feed=>feed.enabled).map(feed=>feed.name));
+for (const item of fallback) if (activeSources.has(item.source) && !collected.some(current=>current.url===item.url)) collected.push(item);
+const seenUrls = new Set();
+for (let index=0;index<collected.length;) { if(seenUrls.has(collected[index].url)) collected.splice(index,1); else { seenUrls.add(collected[index].url); index++; } }
 const enrich=async item=>{
   try {
     const response=await fetch(item.url,{headers:{'user-agent':'SindicalFederado/0.2 (+https://github.com/GofioDesign/sindical-federado)'},signal:AbortSignal.timeout(10000)});
